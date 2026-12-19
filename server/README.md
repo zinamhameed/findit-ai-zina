@@ -8,6 +8,8 @@
 | Database | `neondb`: tables from `schema.sql`; Neon Auth keeps its own tables in schema `neon_auth` |
 | Function | `api` (Node 24), source `api/`, URL in `app/js/config.js` |
 
+Branch `feature/zina-neon` uses its own project: `findit-ai-zina`, id `rapid-thunder-91165307`, region `aws-eu-central-1`, branch `main`, with the same setup. `app/js/config.js` on that branch points to it.
+
 ## How a request works
 
 1. The browser signs in to Neon Auth (`app/js/api.js`). Neon Auth sets an HttpOnly session cookie on its own domain.
@@ -60,15 +62,15 @@ The seed script is safe to run again. It signs in to accounts that already exist
 
 A reset loads two sets of data:
 - the demo story from `app/js/data/seed.js`: 4 demo accounts and 9 reports;
-- the synthetic static data from `app/js/data/synthetic.js`: 35 reports and 8 synthetic owners with no real names and `.invalid` emails.
+- the synthetic static data from `app/js/data/synthetic.js`: 50 reports (15 from the last week) and 8 synthetic owners with no real names and `.invalid` emails.
 
 After a reset the tables hold:
 - users: 12
-- reports: 44
+- reports: 59
 - secrets: 9
-- matches: 13
+- matches: 17
 - claims: 0
-- notifications: 28
+- notifications: 36
 
 Registered users keep their accounts, but their reports are deleted.
 
