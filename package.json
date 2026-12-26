@@ -1,0 +1,11 @@
+{
+  "name": "findit-ai",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start:backend": "node server/start.mjs",
+    "start:frontend": "node server/web.mjs"
+  }
+}
