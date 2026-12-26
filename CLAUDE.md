@@ -54,7 +54,10 @@ server/                   the Neon backend (server/README.md)
   seed-demo.mjs           creates the 4 demo accounts in Neon Auth and loads seed.js
   api/index.mjs           the `api` Neon Function: JWT check, Postgres, lock, write-back
   api/core.js             runs store.js for one user (no HTTP/Postgres; tested)
-  .env                    DATABASE_URL (git-ignored, never commit)
+  start.mjs, http.mjs     the same api as a plain Node server (Railway backend service)
+  web.mjs                 static server for app/ (Railway frontend service)
+  .env                    local settings for the dev database (git-ignored, never commit)
+e2e/                      Playwright browser tests (read-only; local or BASE_URL)
 tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
   match.test.js           scoring rules
@@ -62,6 +65,7 @@ tests/
   disputes.test.js        several claimants, campus office
   store.test.js           auth, privacy, full report -> match -> claim -> returned flow
   api-core.test.js        the server: requests, users rows, resetDemo, privacy of results, flow over rows
+  servers.test.js         the two Railway servers
   synthetic.test.js       synthetic data: coverage, no contact details, the matches it gives
 sites/v1-clean/project/        canvas.json + Main.dc.html  (marketing site, version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
@@ -237,9 +241,26 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
   - Never commit or paste the key.
   - The key that was pasted in chat should be rotated.
 
-**Git:** this folder is a git repository (`main`).
+**Git and releases (this fork, `github.com/zinamhameed/findit-ai-zina`):**
+
+idea → new branch → checks → pull request → merge to `dev` → Railway dev updates → merge to `main` → production updates.
+
+1. Build every feature on `feature/<name>` (a fix on `fix/<name>`), cut from `dev`. Don't work on `dev` or `main` directly.
+2. Run all checks: `npm test` in the root, then `npm test` in `e2e/`. Add a regression test for every bug fixed.
+3. Run the built-in `/security-review` skill and fix what it finds.
+4. Only then open a pull request to `dev`. Say what changed and what was checked.
+5. After the merge, test the dev site: `BASE_URL=<dev url> npm test` in `e2e/`.
+6. Open a pull request from `dev` to `main`. Merge it only with the user's approval, then test production the same way.
+
+| Git branch | Railway environment | Neon branch |
+|---|---|---|
+| `main` | production | `main` |
+| `dev` | dev | `dev` |
+
+Each environment has two services: `frontend` (`server/web.mjs`, serves `app/`) and `backend` (`server/start.mjs`). See `server/README.md`.
+The shared team project is `github.com/yasminknani-bot/findit-ai`.
+
 - Commit after every meaningful change.
-- Remote: `github.com/yasminknani-bot/findit-ai`. Work goes on a branch and reaches `main` through a pull request.
 - Run the tests before every commit that touches `app/js/` or `server/`.
 - Never commit `server/.env`, connection strings, API keys or real passwords. The demo password `demo1234` is the only exception, because it is public by design.
 
