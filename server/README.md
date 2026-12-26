@@ -83,6 +83,26 @@ neon functions deploy api --src server/api
 
 The deploy bundles `api/index.mjs` with esbuild, and that bundle includes the files it imports from `app/js`. A change to those files reaches the server only after a redeploy. The browser only needs `config.js`, `catalog.js`, `agent.js`, `api.js` and `render.js`.
 
+## Railway: production and dev
+
+The same api also runs as a plain Node server, so one Railway project holds the whole app. Both services use the repository root.
+
+| Service | Build | Start | Variables |
+|---|---|---|---|
+| `backend` | `npm ci --prefix server` | `npm run start:backend` | `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `ALLOWED_ORIGINS` (the frontend URL) |
+| `frontend` | none | `npm run start:frontend` | `AUTH_URL`, `API_URL` (the backend URL) |
+
+- `main` deploys to production with the Neon branch `main`. `dev` deploys to dev with the Neon branch `dev`.
+- Every frontend URL must be a trusted domain of its Neon branch: `neon neon-auth domain add <url> --branch <branch>`.
+- The GitHub Pages site still uses the Neon Function, which needs its own deploy (above).
+
+To run both locally, put the variables above in `server/.env` (dev database):
+
+```
+node --env-file=server/.env server/start.mjs
+node --env-file=server/.env server/web.mjs
+```
+
 ## Known limits
 
 - Each request loads every table, photos included. That is fine for a pilot, but a large deployment needs per-query reads.
